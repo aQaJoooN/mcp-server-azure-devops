@@ -117,6 +117,7 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "overrides": {
+    "cross-spawn": "^7.0.7",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "^4.1.0"
     },
