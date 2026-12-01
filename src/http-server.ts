@@ -93,8 +93,6 @@ async function main() {
     process.stderr.write('MCP server running in read-only mode\n');
   }
 
-  const mcpServer = createAzureDevOpsServer(config);
-
   const httpServer = http.createServer(async (req, res) => {
     try {
       // ── health check ──────────────────────────────────────────────────────
@@ -146,15 +144,21 @@ async function main() {
         return;
       }
 
-      // Create a fresh transport per request (stateless mode – safe behind a
-      // load balancer; also prevents request-ID collisions between clients).
+      // Create a fresh server + transport per request (stateless mode).
+      // A single McpServer instance cannot be connected to two transports
+      // concurrently, so we instantiate one per request and close both when
+      // the response ends.
+      const mcpServer = createAzureDevOpsServer(config);
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined, // stateless
         enableJsonResponse: true, // respond with JSON rather than SSE
       });
 
       // Clean up when the client disconnects
-      res.on('close', () => transport.close());
+      res.on('close', () => {
+        transport.close();
+        mcpServer.close();
+      });
 
       await mcpServer.connect(transport);
       await transport.handleRequest(req, res, body);
