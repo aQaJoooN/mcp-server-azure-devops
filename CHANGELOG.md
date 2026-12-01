@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.2.4](https://github.com/aQaJoooN/mcp-server-azure-devops/compare/mcp-server-azure-devops-v0.2.3...mcp-server-azure-devops-v0.2.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **http-server:** create a fresh McpServer instance per request ([3968f76](https://github.com/aQaJoooN/mcp-server-azure-devops/commit/3968f764abc1638d542221a2d0e2d64a2a4d3d55))
+* **pipelines:** harden LLM argument handling in pipeline schemas ([24b7e27](https://github.com/aQaJoooN/mcp-server-azure-devops/commit/24b7e2737aaedf507f642d06e0745b8185fcbac9))
+
 ## [0.2.3](https://github.com/aQaJoooN/mcp-server-azure-devops/compare/mcp-server-azure-devops-v0.2.2...mcp-server-azure-devops-v0.2.3) (2026-11-19)
 
 
