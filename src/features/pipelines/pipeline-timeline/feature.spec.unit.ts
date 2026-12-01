@@ -121,4 +121,51 @@ describe('getPipelineTimeline unit', () => {
       records: [{ id: '1', state: 'completed', result: 'succeeded' }],
     });
   });
+
+  it('accepts a JSON-encoded array string for the result filter', async () => {
+    mockRestGet.mockResolvedValue({
+      statusCode: 200,
+      result: {
+        records: [
+          { id: '1', state: 'completed', result: 'succeeded' },
+          { id: '2', state: 'completed', result: 'failed' },
+          { id: '3', state: 'inProgress', result: 'none' },
+        ],
+      },
+      headers: {},
+    });
+
+    const result = await getPipelineTimeline(mockConnection, {
+      projectId: 'test-project',
+      runId: '1240727',
+      result: '["failed", "succeededWithIssues"]',
+    });
+
+    expect(result).toEqual({
+      records: [{ id: '2', state: 'completed', result: 'failed' }],
+    });
+  });
+
+  it('accepts a JSON-encoded array string for the state filter', async () => {
+    mockRestGet.mockResolvedValue({
+      statusCode: 200,
+      result: {
+        records: [
+          { id: '1', state: 'completed', result: 'succeeded' },
+          { id: '3', state: 'inProgress', result: 'none' },
+        ],
+      },
+      headers: {},
+    });
+
+    const result = await getPipelineTimeline(mockConnection, {
+      projectId: 'test-project',
+      runId: 101,
+      state: '["completed"]',
+    });
+
+    expect(result).toEqual({
+      records: [{ id: '1', state: 'completed', result: 'succeeded' }],
+    });
+  });
 });
