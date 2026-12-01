@@ -55,6 +55,7 @@ import { GetPipelineDefinitionSchema } from './get-pipeline-definition/schema';
 import { getPipelineDefinition } from './get-pipeline-definition/feature';
 import { GetPipelineYamlSchema } from './get-pipeline-yaml/schema';
 import { getPipelineYaml } from './get-pipeline-yaml/feature';
+import { resolveDefinitionId } from './get-pipeline-yaml/schema';
 import { GetPipelineTemplateSchema } from './get-pipeline-template/schema';
 import { getPipelineTemplate } from './get-pipeline-template/feature';
 import { GetVariableGroupsSchema } from './get-variable-groups/schema';
@@ -249,7 +250,7 @@ export const handlePipelinesRequest: RequestHandler = async (
       const result = await getPipelineYaml(
         connection,
         args.projectId,
-        args.definitionId,
+        resolveDefinitionId(args),
       );
       if (result.content !== undefined) {
         return { content: [{ type: 'text', text: result.content }] };

@@ -109,12 +109,32 @@ export async function getPipelineTimeline(
   }
 }
 
+/**
+ * Normalizes a filter that may arrive as a single value, an array, or a
+ * JSON-encoded array string (some LLM clients serialize arrays as strings,
+ * e.g. result: '["failed", "succeededWithIssues"]').
+ */
 function normalizeFilter(value?: string | string[]): Set<string> | undefined {
   if (!value) {
     return undefined;
   }
 
-  const values = Array.isArray(value) ? value : [value];
+  let values: string[];
+  if (Array.isArray(value)) {
+    values = value;
+  } else if (typeof value === 'string' && value.trim().startsWith('[')) {
+    try {
+      const parsed = JSON.parse(value);
+      values = Array.isArray(parsed)
+        ? parsed.map((item) => String(item))
+        : [value];
+    } catch {
+      values = [value];
+    }
+  } else {
+    values = [value];
+  }
+
   const normalized = values
     .map((item) => (typeof item === 'string' ? item.trim().toLowerCase() : ''))
     .filter((item) => item.length > 0);
