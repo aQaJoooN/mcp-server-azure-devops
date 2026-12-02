@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.2.5](https://github.com/aQaJoooN/mcp-server-azure-devops/compare/mcp-server-azure-devops-v0.2.4...mcp-server-azure-devops-v0.2.5) (2026-12-02)
+
+
+### Features
+
+* **builds:** add get_failed_task_logs and get_failed_task_logs_compact tools ([f7dcae3](https://github.com/aQaJoooN/mcp-server-azure-devops/commit/f7dcae3c37dfbf22a4218f1127c0d8a39da0ee5a))
+
 ## [0.2.4](https://github.com/aQaJoooN/mcp-server-azure-devops/compare/mcp-server-azure-devops-v0.2.3...mcp-server-azure-devops-v0.2.4) (2026-12-01)
 
 
