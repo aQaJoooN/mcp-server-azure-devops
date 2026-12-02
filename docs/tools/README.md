@@ -96,6 +96,8 @@ When the server is started with `MCP_READ_ONLY=true`, all write tools are remove
 - [`search_failed_builds`](./builds.md#search_failed_builds) — search historical failed builds with filters
 - [`get_last_successful_build`](./builds.md#get_last_successful_build) — get the most recent successful build for a pipeline
 - [`compare_failed_successful_builds`](./builds.md#compare_failed_successful_builds) — compare a failed build against the last successful one
+- [`get_failed_task_logs`](./builds.md#get_failed_task_logs) — fetch full logs for every failed task in one call
+- [`get_failed_task_logs_compact`](./builds.md#get_failed_task_logs_compact) — fetch error-focused excerpts (≤ 2000 chars) for every failed task; best first step for diagnosing failures
 
 ### Agent Tools
 - [`get_agent_details`](./agents.md#get_agent_details) — get agent information, status, and configuration

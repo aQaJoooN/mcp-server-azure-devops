@@ -194,6 +194,8 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Features
 
+* **builds**: add `get_failed_task_logs` — fetches full logs for every failed and canceled task in a build in one call, replacing the manual `get_failed_tasks` → `get_task_log` chain
+* **builds**: add `get_failed_task_logs_compact` — fetches error-focused log excerpts for every failed task; each excerpt contains only lines matching `/error/i` with ±3 context lines, capped at 2000 characters, with a `truncated` flag; designed to minimize AI context usage when diagnosing build failures
 * **docker**: add Streamable-HTTP transport (`src/http-server.ts`) and multi-stage `Dockerfile` so the server can run as a container and be tested via raw JSON-RPC
 * **repositories**: add `list_branches` tool — list branches in a repo with optional substring filter
 * **repositories**: add `list_tags` tool — list tags in a repo with optional substring filter

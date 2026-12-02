@@ -307,6 +307,8 @@ For full documentation see [docs/tools/README.md](./docs/tools/README.md).
 - `search_failed_builds` — search historical failed builds with filters
 - `get_last_successful_build` — get the most recent successful build for a pipeline
 - `compare_failed_successful_builds` — compare a failed build against the last successful one
+- `get_failed_task_logs` — fetch full logs for every failed task in one call (no manual chaining)
+- `get_failed_task_logs_compact` — fetch error-focused excerpts (≤ 2000 chars) for every failed task; best first step for diagnosing failures
 
 ### Agent Tools
 - `get_agent_details` — get agent information, status, and configuration

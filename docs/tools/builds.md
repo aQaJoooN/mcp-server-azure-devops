@@ -14,6 +14,20 @@ This document describes the tools available for investigating Azure DevOps build
 - [`search_failed_builds`](#search_failed_builds) — search historical failed builds with filters
 - [`get_last_successful_build`](#get_last_successful_build) — get the most recent successful build for a pipeline
 - [`compare_failed_successful_builds`](#compare_failed_successful_builds) — compare a failed build against the last successful one
+- [`get_failed_task_logs`](#get_failed_task_logs) — fetch full logs for every failed task in one call
+- [`get_failed_task_logs_compact`](#get_failed_task_logs_compact) — fetch error-focused log excerpts (≤ 2000 chars) for every failed task
+
+### Recommended workflow for diagnosing a failed build
+
+```
+get_failed_task_logs_compact   ← start here: cheap, context-friendly
+        │
+        ├─ truncated=false → diagnosis complete
+        │
+        └─ truncated=true  → get_failed_task_logs  (full logs)
+                                      │
+                                      └─ still need more → get_task_log (specific logId, with line range)
+```
 
 ---
 
@@ -408,4 +422,125 @@ const analysis = await callTool('compare_failed_successful_builds', {
   projectId: 'my-project',
   failedBuildId: 11,
 });
+```
+
+---
+
+## get_failed_task_logs
+
+Retrieves the full logs for every failed and canceled task in a build in a single call. Internally chains `get_failed_tasks` → `get_task_log` for each task that has a log ID, saving you from doing that manually.
+
+Use this when you need the complete output of each failed task. When context size is a concern, prefer [`get_failed_task_logs_compact`](#get_failed_task_logs_compact) first.
+
+### Parameters
+
+| Parameter   | Type   | Required | Description                          |
+| ----------- | ------ | -------- | ------------------------------------ |
+| `projectId` | string | Yes      | The ID or name of the project        |
+| `buildId`   | number | Yes      | The numeric ID of the build          |
+
+### Response
+
+Returns an array — one entry per failed/canceled task that has a log. Tasks without a log ID are silently skipped.
+
+```json
+[
+  {
+    "taskName": "Run tests",
+    "taskType": "Task",
+    "result": "failed",
+    "logId": 12,
+    "log": "Starting: Run tests\n##[error]FAIL src/app.test.ts\n..."
+  },
+  {
+    "taskName": "Publish results",
+    "taskType": "Task",
+    "result": "canceled",
+    "logId": 14,
+    "log": "Starting: Publish results\n##[warning]Task was canceled."
+  }
+]
+```
+
+### Error Handling
+
+- `AzureDevOpsResourceNotFoundError` — build or project not found (404)
+- `AzureDevOpsAuthenticationError` — authentication failed (401)
+- `AzureDevOpsError` — other failures
+
+### Example
+
+```javascript
+const logs = await callTool('get_failed_task_logs', {
+  projectId: 'my-project',
+  buildId: 42,
+});
+```
+
+---
+
+## get_failed_task_logs_compact
+
+Retrieves error-focused log excerpts for every failed and canceled task in a build. Each excerpt contains only the lines that match `/error/i` with up to 3 lines of surrounding context, capped at **2000 characters**. The `truncated` flag tells you whether more content was cut off.
+
+This is the recommended first tool for diagnosing a failed build when working within AI context limits.
+
+### Parameters
+
+| Parameter   | Type   | Required | Description                          |
+| ----------- | ------ | -------- | ------------------------------------ |
+| `projectId` | string | Yes      | The ID or name of the project        |
+| `buildId`   | number | Yes      | The numeric ID of the build          |
+
+### Response
+
+Returns an array — one entry per failed/canceled task that has a log.
+
+```json
+[
+  {
+    "taskName": "Run tests",
+    "taskType": "Task",
+    "result": "failed",
+    "logId": 12,
+    "excerpt": "##[section]Starting: npm test\n...\n##[error]FAIL src/app.test.ts\n  ● MyComponent › renders correctly\n...",
+    "truncated": false
+  }
+]
+```
+
+**Fields:**
+
+| Field       | Type    | Description                                                                 |
+| ----------- | ------- | --------------------------------------------------------------------------- |
+| `taskName`  | string  | Name of the failed task                                                     |
+| `taskType`  | string  | Timeline record type (usually `"Task"`)                                     |
+| `result`    | string  | `"failed"` or `"canceled"`                                                  |
+| `logId`     | number  | Log ID — pass to `get_task_log` to fetch the full log if needed             |
+| `excerpt`   | string  | Error lines + ±3 context lines, joined with `...` between non-consecutive blocks, capped at 2000 chars |
+| `truncated` | boolean | `true` when the excerpt was cut at 2000 chars; use `get_task_log` or `get_failed_task_logs` for the rest |
+
+**When no error lines are found** (task failed for a non-error reason), the excerpt falls back to the last 6 lines of the log.
+
+### Error Handling
+
+- `AzureDevOpsResourceNotFoundError` — build or project not found (404)
+- `AzureDevOpsAuthenticationError` — authentication failed (401)
+- `AzureDevOpsError` — other failures
+
+### Example
+
+```javascript
+const compact = await callTool('get_failed_task_logs_compact', {
+  projectId: 'my-project',
+  buildId: 42,
+});
+
+for (const task of compact) {
+  console.log(`${task.taskName} [logId=${task.logId}]:`);
+  console.log(task.excerpt);
+  if (task.truncated) {
+    console.log('  → excerpt truncated; call get_task_log for full output');
+  }
+}
 ```

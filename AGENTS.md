@@ -43,7 +43,8 @@ src/features/
   builds/               get_build_details, get_build_timeline, get_failed_tasks,
                         get_task_log, get_build_logs, compare_builds,
                         get_build_changes, search_failed_builds,
-                        get_last_successful_build, compare_failed_successful_builds
+                        get_last_successful_build, compare_failed_successful_builds,
+                        get_failed_task_logs, get_failed_task_logs_compact
   environments/          list_environments
   libraries/             list_libraries
   pipelines/
