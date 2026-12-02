@@ -10,6 +10,8 @@ import { GetBuildChangesSchema } from './get-build-changes/schema';
 import { SearchFailedBuildsSchema } from './search-failed-builds/schema';
 import { GetLastSuccessfulBuildSchema } from './get-last-successful-build/schema';
 import { CompareFailedSuccessfulBuildsSchema } from './compare-failed-successful-builds/schema';
+import { GetFailedTaskLogsSchema } from './get-failed-task-logs/schema';
+import { GetFailedTaskLogsCompactSchema } from './get-failed-task-logs-compact/schema';
 
 export const buildsTools: ToolDefinition[] = [
   {
@@ -67,5 +69,17 @@ export const buildsTools: ToolDefinition[] = [
     description:
       'Compares a failed build against the last successful build to identify potential causes of failure',
     inputSchema: toJsonSchema(CompareFailedSuccessfulBuildsSchema),
+  },
+  {
+    name: 'get_failed_task_logs',
+    description:
+      'Retrieves the full logs for every failed and canceled task in a build in one call. Use this instead of chaining get_failed_tasks + get_task_log manually.',
+    inputSchema: toJsonSchema(GetFailedTaskLogsSchema),
+  },
+  {
+    name: 'get_failed_task_logs_compact',
+    description:
+      'Retrieves error-focused log excerpts for every failed and canceled task in a build. Each excerpt contains only lines matching /error/i with 3 lines of surrounding context, capped at 2000 characters. Use this to diagnose failures without exhausting AI context.',
+    inputSchema: toJsonSchema(GetFailedTaskLogsCompactSchema),
   },
 ];

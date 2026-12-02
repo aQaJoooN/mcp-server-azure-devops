@@ -9,6 +9,8 @@ export * from './get-build-changes';
 export * from './search-failed-builds';
 export * from './get-last-successful-build';
 export * from './compare-failed-successful-builds';
+export * from './get-failed-task-logs';
+export * from './get-failed-task-logs-compact';
 export * from './tool-definitions';
 
 import { CallToolRequest } from '@modelcontextprotocol/sdk/types.js';
@@ -38,7 +40,12 @@ import { compareBuilds } from './compare-builds/feature';
 import { getBuildChanges } from './get-build-changes/feature';
 import { searchFailedBuilds } from './search-failed-builds/feature';
 import { getLastSuccessfulBuild } from './get-last-successful-build/feature';
+import { GetFailedTaskLogsSchema } from './get-failed-task-logs/schema';
+import { GetFailedTaskLogsCompactSchema } from './get-failed-task-logs-compact/schema';
+
 import { compareFailedSuccessfulBuilds } from './compare-failed-successful-builds/feature';
+import { getFailedTaskLogs } from './get-failed-task-logs/feature';
+import { getFailedTaskLogsCompact } from './get-failed-task-logs-compact/feature';
 
 const BUILD_TOOL_NAMES = [
   'get_build_details',
@@ -51,6 +58,8 @@ const BUILD_TOOL_NAMES = [
   'search_failed_builds',
   'get_last_successful_build',
   'compare_failed_successful_builds',
+  'get_failed_task_logs',
+  'get_failed_task_logs_compact',
 ] as const;
 
 export const isBuildsRequest: RequestIdentifier = (
@@ -189,6 +198,30 @@ export const handleBuildsRequest: RequestHandler = async (
         args.failedBuildId,
         args.definitionId,
         args.branchName,
+      );
+      return {
+        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+      };
+    }
+    case 'get_failed_task_logs': {
+      const args = GetFailedTaskLogsSchema.parse(request.params.arguments);
+      const result = await getFailedTaskLogs(
+        connection,
+        args.projectId,
+        args.buildId,
+      );
+      return {
+        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+      };
+    }
+    case 'get_failed_task_logs_compact': {
+      const args = GetFailedTaskLogsCompactSchema.parse(
+        request.params.arguments,
+      );
+      const result = await getFailedTaskLogsCompact(
+        connection,
+        args.projectId,
+        args.buildId,
       );
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
